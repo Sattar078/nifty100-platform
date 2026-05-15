@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block meta_desc %}Why Nifty100 Intel exists: unified fundamentals, APIs, and dashboards for equity research workflows.{% endblock %}
+{% block title %}About — Nifty100 Intel{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+  <nav class="text-sm text-slate-500 mb-8" aria-label="Breadcrumb">
+    <a href="{% url 'home' %}" class="hover:text-emerald-400 transition">Home</a>
+    <span class="mx-2 text-slate-600">/</span>
+    <span class="text-slate-300">About</span>
+  </nav>
+
+  <header class="max-w-3xl mb-16">
+    <p class="text-emerald-400 text-sm font-semibold uppercase tracking-wider mb-3">About this project</p>
+    <h1 class="font-display text-4xl md:text-5xl font-bold text-white tracking-tight">Clarity for fundamental workflows</h1>
+    <p class="mt-6 text-xl text-slate-400 leading-relaxed">
+      Nifty100 Intel is a <strong class="text-slate-200">portfolio-grade reference</strong> that shows how to unify equity fundamentals — from ingestion to API to dashboard — in one coherent codebase.
+    </p>
+  </header>
+
+  <div class="grid gap-12 lg:grid-cols-3 mb-20">
+    <section class="lg:col-span-2 space-y-8 text-slate-300 leading-relaxed">
+      <h2 class="font-display text-2xl font-bold text-white">What problem does this solve?</h2>
+      <p>
+        Teams analyzing large-cap or index-style universes repeatedly rebuild the same layers: a place to store multi-year statements, a way to screen on ROE, leverage, or growth, and a path to expose the same numbers to both humans (charts) and machines (APIs). When those layers are ad hoc, velocity drops and mistakes creep in.
+      </p>
+      <p>
+        This project demonstrates an end-to-end pattern: <strong class="text-white">normalized relational models</strong>, <strong class="text-white">filterable REST endpoints</strong>, and <strong class="text-white">server-rendered dashboards</strong> backed by the same database — plus an optional <strong class="text-white">Pandas ETL</strong> path for real-world file drops.
+      </p>
+      <h2 class="font-display text-2xl font-bold text-white pt-4">Who is it for?</h2>
+      <ul class="list-disc list-inside space-y-2 text-slate-400">
+        <li><span class="text-slate-200">Engineers</span> prototyping research tools or internal “screener” products.</li>
+        <li><span class="text-slate-200">Students &amp; career switchers</span> showing full-stack + data skills on GitHub or LinkedIn.</li>
+        <li><span class="text-slate-200">Founders</span> validating UX for company pages, compare, and sector drill-downs.</li>
+      </ul>
+      <p class="text-sm text-slate-500 border-l-2 border-emerald-500/40 pl-4">
+        The bundled dataset is synthetic (demo symbols <code class="text-emerald-400/90">NF001</code>–<code class="text-emerald-400/90">NF100</code>). Swap in your own feeds via ETL or admin — the architecture stays the same.
+      </p>
+    </section>
+    <aside class="rounded-2xl border border-white/10 bg-slate-900/50 p-8 h-fit sticky top-24">
+      <p class="font-display text-sm font-bold text-white uppercase tracking-wider mb-4">At a glance</p>
+      <dl class="space-y-4 text-sm">
+        <div class="flex justify-between gap-4 border-b border-white/5 pb-3">
+          <dt class="text-slate-500">Companies (seed)</dt>
+          <dd class="font-mono text-emerald-400">{{ company_count }}</dd>
+        </div>
+        <div class="flex justify-between gap-4 border-b border-white/5 pb-3">
+          <dt class="text-slate-500">Stack</dt>
+          <dd class="text-slate-300 text-right">Django · DRF · SQL</dd>
+        </div>
+        <div class="flex justify-between gap-4 border-b border-white/5 pb-3">
+          <dt class="text-slate-500">Charts</dt>
+          <dd class="text-slate-300 text-right">Chart.js</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-slate-500">Docs</dt>
+          <dd><a href="/api/docs/" class="text-sky-400 hover:underline">Swagger UI</a></dd>
+        </div>
+      </dl>
+      <a href="{% url 'company-list' %}" class="mt-8 flex w-full items-center justify-center rounded-xl bg-emerald-500 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition">Open company list</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

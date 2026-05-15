@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% block meta_desc %}Nifty100 Intel — screen, compare, and visualize equity fundamentals with APIs and dashboards.{% endblock %}">
+  <title>{% block title %}Nifty 100 Analytics{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            display: ['Outfit', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: { 400: '#34d399', 500: '#10b981', 600: '#059669' },
+            ink: '#0f172a',
+          },
+          boxShadow: {
+            glow: '0 0 60px -12px rgba(16, 185, 129, 0.35)',
+            glass: '0 8px 32px rgba(0,0,0,0.45)',
+          },
+          keyframes: {
+            shimmer: { '100%': { transform: 'translateX(100%)' } },
+            floaty: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-3px)' } },
+          },
+          animation: {
+            shimmer: 'shimmer 1.4s ease-in-out infinite',
+            floaty: 'floaty 5s ease-in-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-feature-settings: "ss01" on, "cv01" on; }
+    .mesh-bg {
+      background-color: #020617;
+      background-image:
+        radial-gradient(ellipse 90% 55% at 50% -25%, rgba(16, 185, 129, 0.18), transparent 55%),
+        radial-gradient(ellipse 55% 45% at 100% 0%, rgba(56, 189, 248, 0.07), transparent 45%),
+        radial-gradient(ellipse 45% 35% at 0% 40%, rgba(167, 139, 250, 0.06), transparent 50%);
+    }
+    .grid-bg {
+      background-size: 48px 48px;
+      background-image: linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+    }
+    .glass-panel {
+      background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .skeleton {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.06);
+    }
+    .skeleton::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+  </style>
+</head>
+<body class="mesh-bg grid-bg min-h-screen text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+  {% with url_name=request.resolver_match.url_name|default:'' %}
+  <header class="sticky top-0 z-[100] pt-3 pb-2 px-3 sm:px-4 lg:px-6">
+    <div class="max-w-7xl mx-auto glass-panel rounded-2xl shadow-glass px-3 sm:px-4 lg:px-5">
+      <div class="flex h-14 sm:h-[3.75rem] items-center gap-3 lg:gap-4">
+        <a href="{% url 'home' %}" class="group flex shrink-0 items-center gap-2.5 rounded-xl py-1 pr-2 transition hover:opacity-95">
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 text-slate-950 font-display font-extrabold text-sm shadow-glow ring-2 ring-white/10 transition group-hover:scale-[1.03]">N1</span>
+          <div class="leading-tight hidden min-[400px]:block">
+            <span class="font-display font-bold text-white tracking-tight block text-[15px] sm:text-base">Nifty100 Intel</span>
+            <span class="text-[10px] uppercase tracking-[0.18em] text-slate-500 hidden sm:block">Analytics suite</span>
+          </div>
+        </a>
+
+        <div class="hidden md:flex flex-1 max-w-md min-w-0 mx-2 lg:mx-6">
+          <div class="relative w-full" id="globalSearchWrap">
+            <label for="globalSearchInput" class="sr-only">Search companies</label>
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+            <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Search symbol or company…" class="w-full rounded-xl border border-white/10 bg-slate-950/50 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-slate-500 outline-none ring-0 transition focus:border-emerald-500/50 focus:bg-slate-950/80 focus:shadow-[0_0_0_3px_rgba(16,185,129,0.15)]" />
+            <div id="globalSearchResults" class="absolute left-0 right-0 top-full z-[120] mt-2 hidden max-h-80 overflow-auto rounded-xl border border-white/10 bg-slate-950/95 py-1 shadow-2xl shadow-black/50 backdrop-blur-xl ring-1 ring-white/5" role="listbox"></div>
+          </div>
+        </div>
+
+        <nav class="hidden lg:flex items-center gap-0.5 text-sm font-medium">
+          <a href="{% url 'home' %}" class="relative rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200 {% if url_name == 'home' %}text-white bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]{% else %}text-slate-400 hover:text-white hover:bg-white/5{% endif %}">Home</a>
+          <a href="{% url 'about' %}" class="relative rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200 {% if url_name == 'about' %}text-white bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]{% else %}text-slate-400 hover:text-white hover:bg-white/5{% endif %}">About</a>
+          <a href="{% url 'company-list' %}" class="relative rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200 {% if url_name == 'company-list' %}text-white bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]{% else %}text-slate-400 hover:text-white hover:bg-white/5{% endif %}">Companies</a>
+          <a href="{% url 'screener' %}" class="relative rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200 {% if url_name == 'screener' %}text-white bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]{% else %}text-slate-400 hover:text-white hover:bg-white/5{% endif %}">Screener</a>
+          <a href="{% url 'compare' %}" class="relative rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200 {% if url_name == 'compare' %}text-white bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]{% else %}text-slate-400 hover:text-white hover:bg-white/5{% endif %}">Compare</a>
+          <a href="{% url 'sector-list' %}" class="relative rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200 {% if url_name == 'sector-list' or url_name == 'sector-detail' %}text-white bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]{% else %}text-slate-400 hover:text-white hover:bg-white/5{% endif %}">Sectors</a>
+          <a href="/api/docs/" class="relative rounded-xl px-3.5 py-2 text-sm font-medium ml-1 text-emerald-400/95 transition-all duration-200 hover:text-emerald-300 hover:bg-emerald-500/10">API</a>
+          <a href="/admin/" class="relative rounded-xl px-3.5 py-2 text-sm font-semibold ml-1 bg-gradient-to-r from-emerald-500/25 to-teal-500/15 text-emerald-100 transition-all duration-200 hover:from-emerald-500/35">Admin</a>
+        </nav>
+
+        <details class="lg:hidden relative ml-auto">
+          <summary class="list-none cursor-pointer rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/10">Menu</summary>
+          <div class="absolute right-0 mt-2 w-56 rounded-xl border border-white/10 bg-slate-950/95 p-2 shadow-2xl backdrop-blur-xl z-[120] flex flex-col gap-0.5">
+            <a class="rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white" href="{% url 'home' %}">Home</a>
+            <a class="rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white" href="{% url 'about' %}">About</a>
+            <a class="rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white" href="{% url 'company-list' %}">Companies</a>
+            <a class="rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white" href="{% url 'screener' %}">Screener</a>
+            <a class="rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white" href="{% url 'compare' %}">Compare</a>
+            <a class="rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white" href="{% url 'sector-list' %}">Sectors</a>
+            <a class="rounded-lg px-3 py-2 text-sm text-emerald-400 hover:bg-white/10" href="/api/docs/">API docs</a>
+            <a class="rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white" href="/admin/">Admin</a>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  {% endwith %}
+
+  <main class="pb-8">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="mt-16 border-t border-white/5 bg-slate-950/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-14">
+      <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div class="lg:col-span-2">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 font-display font-bold text-xs shadow-glow">N1</span>
+            <span class="font-display font-bold text-lg text-white">Nifty100 Intel</span>
+          </div>
+          <p class="text-slate-400 text-sm max-w-md leading-relaxed">
+            Modern analytics workspace for fundamentals — APIs, screening, charts, and ETL patterns you can extend.
+          </p>
+        </div>
+        <div>
+          <p class="font-display font-semibold text-white text-sm mb-3 tracking-wide">Explore</p>
+          <ul class="space-y-2 text-sm text-slate-400">
+            <li><a class="rounded-lg px-1 py-0.5 hover:text-emerald-400 transition" href="{% url 'company-list' %}">Company universe</a></li>
+            <li><a class="rounded-lg px-1 py-0.5 hover:text-emerald-400 transition" href="{% url 'screener' %}">Equity screener</a></li>
+            <li><a class="rounded-lg px-1 py-0.5 hover:text-emerald-400 transition" href="{% url 'compare' %}">Compare</a></li>
+            <li><a class="rounded-lg px-1 py-0.5 hover:text-emerald-400 transition" href="{% url 'sector-list' %}">Sectors</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-display font-semibold text-white text-sm mb-3 tracking-wide">Developers</p>
+          <ul class="space-y-2 text-sm text-slate-400">
+            <li><a class="rounded-lg px-1 py-0.5 hover:text-emerald-400 transition" href="/api/docs/">OpenAPI</a></li>
+            <li><a class="rounded-lg px-1 py-0.5 hover:text-emerald-400 transition" href="/api/schema/">Schema JSON</a></li>
+            <li><a class="rounded-lg px-1 py-0.5 hover:text-emerald-400 transition" href="{% url 'about' %}">About</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="mt-10 pt-8 border-t border-white/5 text-center text-xs text-slate-600">
+        Demo / sample data — not investment advice. Django · DRF · PostgreSQL/SQLite · Tailwind · Chart.js
+      </p>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+    function animateCount(el) {
+      var target = parseInt(el.getAttribute('data-count-to'), 10);
+      if (isNaN(target)) return;
+      var dur = parseInt(el.getAttribute('data-duration') || '1200', 10);
+      var start = performance.now();
+      function frame(now) {
+        var t = Math.min(1, (now - start) / dur);
+        var v = Math.round(target * easeOutCubic(t));
+        el.textContent = v.toLocaleString();
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+    document.querySelectorAll('[data-count-to]').forEach(animateCount);
+
+    var input = document.getElementById('globalSearchInput');
+    var box = document.getElementById('globalSearchResults');
+    var wrap = document.getElementById('globalSearchWrap');
+    if (!input || !box) return;
+    var t = null;
+    function hide() { box.classList.add('hidden'); box.innerHTML = ''; }
+    function render(items) {
+      if (!items.length) { hide(); return; }
+      box.innerHTML = items.map(function (r) {
+        var sym = (r.symbol || '').replace(/</g, '');
+        var name = (r.name || '').replace(/</g, '');
+        return '<a role="option" class="flex flex-col gap-0.5 px-3 py-2.5 text-left hover:bg-white/10 border-b border-white/5 last:border-0" href="/companies/' + encodeURIComponent(sym) + '/">' +
+          '<span class="font-mono text-sm font-bold text-emerald-400">' + sym + '</span>' +
+          '<span class="text-xs text-slate-400 truncate">' + name + '</span></a>';
+      }).join('');
+      box.classList.remove('hidden');
+    }
+    function run(q) {
+      q = (q || '').trim();
+      if (q.length < 1) { hide(); return; }
+      fetch('/api/companies/?search=' + encodeURIComponent(q) + '&page_size=8')
+        .then(function (r) { return r.json(); })
+        .then(function (data) { render(data.results || []); })
+        .catch(function () { hide(); });
+    }
+    input.addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { run(input.value); }, 200);
+    });
+    input.addEventListener('focus', function () { if (input.value.trim()) run(input.value); });
+    document.addEventListener('click', function (e) {
+      if (wrap && !wrap.contains(e.target)) hide();
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') hide();
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ sector }} — Sector — Nifty100 Intel{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12">
+  <nav class="text-sm text-slate-500 mb-6" aria-label="Breadcrumb">
+    <a href="{% url 'home' %}" class="hover:text-emerald-400 transition">Home</a>
+    <span class="mx-2 text-slate-600">/</span>
+    <a href="{% url 'sector-list' %}" class="hover:text-emerald-400 transition">Sectors</a>
+    <span class="mx-2 text-slate-600">/</span>
+    <span class="text-slate-300">{{ sector }}</span>
+  </nav>
+  <header class="mb-10">
+    <h1 class="font-display text-3xl md:text-4xl font-bold text-white tracking-tight">Sector <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-teal-400">{{ sector }}</span></h1>
+    <p class="text-slate-400 mt-2">{{ companies.count }} companies in this bucket</p>
+  </header>
+  <div class="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/40 shadow-xl">
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr class="border-b border-white/10 bg-slate-950/80 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <th class="px-5 py-4">Symbol</th>
+            <th class="px-5 py-4">Name</th>
+            <th class="px-5 py-4 text-right">Market cap</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          {% for c in companies %}
+          <tr class="hover:bg-white/[0.03]">
+            <td class="px-5 py-4 font-mono"><a class="font-semibold text-emerald-400 hover:text-emerald-300" href="{% url 'company-detail' c.symbol %}">{{ c.symbol }}</a></td>
+            <td class="px-5 py-4 text-slate-300">{{ c.name }}</td>
+            <td class="px-5 py-4 text-right text-slate-400 tabular-nums">{{ c.market_cap|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

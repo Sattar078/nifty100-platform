@@ -1,0 +1,11 @@
+{% if score is not None %}
+  {% if score >= 72 %}
+    <span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-emerald-300 shadow-sm shadow-emerald-900/20">{{ score }}</span>
+  {% elif score >= 48 %}
+    <span class="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-amber-200 shadow-sm shadow-amber-900/20">{{ score }}</span>
+  {% else %}
+    <span class="inline-flex items-center gap-1 rounded-full border border-rose-500/35 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-rose-200 shadow-sm shadow-rose-900/20">{{ score }}</span>
+  {% endif %}
+{% else %}
+  <span class="inline-flex rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">—</span>
+{% endif %}

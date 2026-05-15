@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Screener — Nifty100 Intel{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+  <nav class="text-xs font-medium text-slate-500 mb-6 flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
+    <a href="{% url 'home' %}" class="rounded-md px-1.5 py-0.5 hover:text-emerald-400 transition">Home</a>
+    <span class="text-slate-600">/</span>
+    <span class="text-slate-300">Screener</span>
+  </nav>
+
+  <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div>
+      <h1 class="font-display text-3xl md:text-4xl font-bold text-white tracking-tight">Equity screener</h1>
+      <p class="text-slate-400 mt-2 max-w-xl text-sm">Filters align with <a class="text-sky-400 hover:underline" href="/api/screener/">/api/screener/</a> for integrations.</p>
+    </div>
+  </div>
+
+  <form method="get" class="glass-panel mb-6 grid gap-3 rounded-2xl p-5 sm:grid-cols-2 lg:grid-cols-4 shadow-glass">
+    <input name="sector" value="{{ sector }}" placeholder="Sector" list="screenerSectorList" class="rounded-xl border border-white/10 bg-slate-950/50 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/15">
+    <datalist id="screenerSectorList">{% for s in all_sectors %}<option value="{{ s }}">{% endfor %}</datalist>
+    <input name="min_roe" value="{{ min_roe }}" placeholder="Min ROE %" class="rounded-xl border border-white/10 bg-slate-950/50 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/15">
+    <input name="max_debt_equity" value="{{ max_debt_equity }}" placeholder="Max D/E" class="rounded-xl border border-white/10 bg-slate-950/50 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/15">
+    <input name="min_market_cap" value="{{ min_market_cap }}" placeholder="Min market cap" class="rounded-xl border border-white/10 bg-slate-950/50 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/15">
+    <div class="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
+      <button type="submit" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-2.5 text-sm font-bold text-slate-950 shadow-glow transition hover:brightness-110">Run screen</button>
+      <a href="{% url 'screener' %}" class="inline-flex items-center rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-white/5">Reset</a>
+    </div>
+  </form>
+
+  {% if all_sectors %}
+  <div class="mb-6 -mx-1 overflow-x-auto pb-1">
+    <div class="flex min-w-0 gap-2 px-1">
+      <a href="{% url 'screener' %}" class="shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition {% if not sector %}border-emerald-500/50 bg-emerald-500/15 text-emerald-200{% else %}border-white/10 bg-white/[0.04] text-slate-400 hover:border-white/20{% endif %}">All sectors</a>
+      {% for s in all_sectors|slice:":12" %}
+      <a href="{% url 'screener' %}?sector={{ s|urlencode }}{% if min_roe %}&amp;min_roe={{ min_roe }}{% endif %}{% if max_debt_equity %}&amp;max_debt_equity={{ max_debt_equity }}{% endif %}{% if min_market_cap %}&amp;min_market_cap={{ min_market_cap }}{% endif %}" class="shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition {% if sector == s %}border-emerald-500/50 bg-emerald-500/10 text-emerald-100{% else %}border-white/10 bg-slate-950/40 text-slate-400 hover:border-emerald-500/30{% endif %}">{{ s }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="glass-panel overflow-hidden rounded-2xl shadow-glass">
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr class="border-b border-white/10 bg-slate-950/80 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <th class="px-4 py-3.5 pl-5">Symbol</th>
+            <th class="px-4 py-3.5">Name</th>
+            <th class="px-4 py-3.5">Sector</th>
+            <th class="px-4 py-3.5 text-center">Health</th>
+            <th class="px-4 py-3.5 text-right pr-5">Market cap</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/[0.06]">
+          {% for c in companies %}
+          <tr class="group transition-colors hover:bg-white/[0.04]">
+            <td class="px-4 py-3.5 pl-5 font-mono text-sm font-bold text-emerald-400"><a class="hover:text-emerald-300" href="{% url 'company-detail' c.symbol %}">{{ c.symbol }}</a></td>
+            <td class="px-4 py-3.5 text-slate-300 max-w-[200px] truncate">{{ c.name }}</td>
+            <td class="px-4 py-3.5 text-xs text-slate-400 max-w-[10rem] truncate">{{ c.sector }}</td>
+            <td class="px-4 py-3.5 text-center">{% include "includes/health_badge.html" with score=c.latest_health_score %}</td>
+            <td class="px-4 py-3.5 text-right pr-5 text-slate-400 tabular-nums">{{ c.market_cap|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="px-5 py-14 text-center text-slate-500">No matches for these filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
