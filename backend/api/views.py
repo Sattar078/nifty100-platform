@@ -182,6 +182,15 @@ class CompanyChartsAPIView(views.APIView):
             debt.append(td)
             equity.append(te)
 
+        # Reverse all lists to display most recent year on the right (newest trend direction)
+        labels.reverse()
+        revenue.reverse()
+        net_profit.reverse()
+        eps.reverse()
+        opm.reverse()
+        debt.reverse()
+        equity.reverse()
+
         payload = {
             "symbol": company.symbol,
             "name": company.name,

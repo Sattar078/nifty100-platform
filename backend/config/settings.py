@@ -5,7 +5,12 @@ Uses PostgreSQL when configured; falls back to SQLite for local demos.
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
+import dj_database_url # Added for DATABASE_URL parsing
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    def load_dotenv(*args, **kwargs):
+        return False
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 # Repo-root `.env` (nifty100-platform/.env) and backend-local `.env`
@@ -26,6 +31,9 @@ ALLOWED_HOSTS = [
 ]
 if DEBUG and "testserver" not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append("testserver")
+# Add Render's default domain for deployment
+ALLOWED_HOSTS.append(".vercel.app")
+ALLOWED_HOSTS.append(".onrender.com")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -46,6 +54,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware", # Added for serving static files in production
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -76,7 +85,16 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # --- Database: PostgreSQL preferred; SQLite if USE_SQLITE=true ---
-USE_SQLITE = os.environ.get("USE_SQLITE", "false").lower() in ("1", "true", "yes")
+# Prioritize DATABASE_URL for Render, then USE_SQLITE, then explicit PostgreSQL
+if os.environ.get("DATABASE_URL"):
+    DATABASES = {
+        "default": dj_database_url.config(
+            default=os.environ.get("DATABASE_URL"),
+            conn_max_age=600,  # Recommended for persistent connections
+            conn_health_checks=True, # Recommended for persistent connections
+        )
+    }
+USE_SQLITE = os.environ.get("USE_SQLITE", "false").lower() in ("1", "true", "yes") # Existing logic
 
 if USE_SQLITE:
     DATABASES = {
@@ -113,6 +131,10 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# Configure WhiteNoise to serve compressed static files in production
+if not DEBUG:
+    STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- DRF ---
@@ -141,3 +163,14 @@ CORS_ALLOWED_ORIGINS = [
     for o in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",")
     if o.strip()
 ]
+
+# Production Security Settings
+# These settings are crucial for a secure production environment.
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # HSTS (HTTP Strict Transport Security) helps prevent man-in-the-middle attacks
+    SECURE_HSTS_SECONDS = 31536000  # 1 year
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
